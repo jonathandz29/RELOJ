@@ -21,8 +21,7 @@ video{width:100%;max-width:280px;display:block;margin:8px auto;border-radius:12p
 <div id="cam" hidden><video id="vid" autoplay playsinline muted></video>
 <button id="snap">Tomar foto y registrar</button><button id="cancel">Cancelar</button></div>
 </main><script>
-// PEGUE AQUÍ la dirección de su aplicación web de Google (termina en /exec)
-const API= 'https://script.google.com/macros/s/AKfycbyvSAwLHSg8EzSZLsaociCCgBnDIPecrvE2Dozxq4gQiZFymgtoE7q1EXETAbLtki4n/exec';
+const API= 'https://script.google.com/macros/s/AKfycbyb-yB_t8kiCTYhHCOE1uL6AN4tEpMZicycsI3ZV0Q8AC_4pbOgPb3_SG-XVmVos9t8/exec';
 const $=i=>document.getElementById(i);
 let key='',list=[],stream=null,type='',busy=false;
 try{key=localStorage.getItem('clave')||''}catch(e){}
