@@ -32,7 +32,6 @@ function buttons(){const e=list.find(x=>x.name===$('emp').value);$('in').disable
 function draw(){$('emp').replaceChildren(new Option('Seleccione su nombre',''),...list.map(e=>new Option(e.name,e.name)));buttons()}
 function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').hidden=true}
 async function load(){
-if(!key){key=(prompt('Clave del equipo (solo la primera vez)')||'').trim()}
 try{list=(await call({action:'list'})).list;try{localStorage.setItem('clave',key)}catch(e){}draw();say(list.length?'':'No hay nombres. Escríbalos en la pestaña Empleadas, desde A2.')}
 catch(e){if(e.message==='Clave incorrecta'){key='';try{localStorage.removeItem('clave')}catch(x){}}say(e.message+'. Recargue la página.')}}
 async function start(t){type=t;stop();try{stream=await navigator.mediaDevices.getUserMedia({video:true});$('vid').srcObject=stream;$('cam').hidden=false;say('Mire a la cámara')}catch(e){say('No se pudo abrir la cámara: '+e.name)}}
@@ -44,5 +43,5 @@ busy=false;$('snap').disabled=false;buttons()};
 $('emp').onchange=()=>{stop();buttons()};
 $('in').onclick=()=>start('Entrada');$('out').onclick=()=>start('Salida');
 $('cancel').onclick=()=>{stop();say('')};
-load();setInterval(()=>{if(!stream&&!busy&&key)load()},600000);
+load();setInterval(()=>{if(!stream&&!busy)load()},600000);
 </script></body></html>
