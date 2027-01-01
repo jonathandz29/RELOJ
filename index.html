@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reloj marcador</title>
+<style>
+body{margin:0;background:#fbeaf7;color:#8f1016;font:18px system-ui,sans-serif;text-align:center}
+main{max-width:640px;margin:auto;padding:20px}
+#logo{width:min(260px,70%);mix-blend-mode:multiply}
+#clock{font-size:clamp(3rem,13vw,6rem);font-weight:800;color:#e51b24}
+select,button{font:inherit;padding:14px;border-radius:12px;border:2px solid #e51b24;margin:6px 0;width:100%;cursor:pointer}
+select{background:#fff;color:#8f1016}
+button{background:#f2bbd6;color:#8f1016;font-weight:700}button:disabled{opacity:.4}
+#in,#snap{background:#e51b24;color:#fff}
+video{width:100%;border-radius:12px;transform:scaleX(-1)}[hidden]{display:none}
+</style></head><body><main>
+<img id="logo" src="logo.jpg" alt="Craft Club">
+<div id="clock"></div><p id="msg">Cargando…</p>
+<select id="emp"></select>
+<button id="in" disabled>Marcar entrada</button>
+<button id="out" disabled>Marcar salida</button>
+<div id="cam" hidden><video id="vid" autoplay playsinline muted></video>
+<button id="snap">Tomar foto y registrar</button><button id="cancel">Cancelar</button></div>
+</main><script>
+// PEGUE AQUÍ la dirección de su aplicación web de Google (termina en /exec)
+const API='PEGUE_AQUI';
+const $=i=>document.getElementById(i);
+let key='',list=[],stream=null,type='',busy=false;
+try{key=localStorage.getItem('clave')||''}catch(e){}
+const say=t=>$('msg').textContent=t;
+setInterval(()=>$('clock').textContent=new Date().toLocaleTimeString('es-SV',{timeZone:'America/El_Salvador'}),500);
+async function call(data){const r=await fetch(API,{method:'POST',body:JSON.stringify({...data,key})});const j=await r.json();if(j.error)throw new Error(j.error);return j}
+function buttons(){const e=list.find(x=>x.name===$('emp').value);$('in').disabled=!e||busy||e.last==='Entrada';$('out').disabled=!e||busy||e.last!=='Entrada'}
+function draw(){$('emp').replaceChildren(new Option('Seleccione su nombre',''),...list.map(e=>new Option(e.name,e.name)));buttons()}
+function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').hidden=true}
+async function load(){
+if(!key){key=(prompt('Clave del equipo (solo la primera vez)')||'').trim()}
+try{list=(await call({action:'list'})).list;try{localStorage.setItem('clave',key)}catch(e){}draw();say('')}
+catch(e){if(e.message==='Clave incorrecta'){key='';try{localStorage.removeItem('clave')}catch(x){}}say(e.message+'. Recargue la página.')}}
+async function start(t){type=t;stop();try{stream=await navigator.mediaDevices.getUserMedia({video:true});$('vid').srcObject=stream;$('cam').hidden=false;say('Mire a la cámara')}catch(e){say('No se pudo abrir la cámara: '+e.name)}}
+$('snap').onclick=async()=>{const v=$('vid');if(busy||!v.videoWidth)return;busy=true;$('snap').disabled=true;buttons();say('Guardando…');
+const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*v.videoHeight/v.videoWidth);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+try{const j=await call({action:'mark',name:$('emp').value,type,photo:c.toDataURL('image/jpeg',.7).split(',')[1]});list=j.list;stop();draw();say(type+' registrada a las '+j.time)}
+catch(e){say('No se pudo confirmar ('+e.message+'). Recargue y revise antes de repetir.')}
+busy=false;$('snap').disabled=false;buttons()};
+$('emp').onchange=()=>{stop();buttons()};
+$('in').onclick=()=>start('Entrada');$('out').onclick=()=>start('Salida');
+$('cancel').onclick=()=>{stop();say('')};
+load();setInterval(()=>{if(!stream&&!busy&&key)load()},600000);
+</script></body></html>
